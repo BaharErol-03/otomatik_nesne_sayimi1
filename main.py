@@ -1,7 +1,7 @@
 import cv2
 
 # 1. Videoyu Yükleme (Video dosyasının adını veriyoruz)
-cap = cv2.VideoCapture("test_video.mp4")
+cap = cv2.VideoCapture("test_video_2.mp4")
 
 # 2. Döngü Başlıyor (Video bitene kadar kareleri tek tek çekeceğiz)
 while True:
@@ -13,6 +13,16 @@ while True:
     if not ret:
         print("Video akışı bitti veya okunamadı!")
         break
+# 1. Gri Tonlama (Renk bilgisini atar, sadece parlaklık kalır)
+    gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    
+    # 2. HSV Renk Uzayı (Nesne takibi/renk tespiti için daha iyidir)
+    hsv_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+
+    # Ekranda göster
+    cv2.imshow("Somun ve Vida - Renkli", frame)
+    cv2.imshow("Somun ve Vida - Gri", gray_frame)
+    cv2.imshow("Somun ve Vida - HSV", hsv_frame)
 
     # 3. Okunan kareyi ekranda göster
     cv2.imshow("Somun ve Vida Akisi", frame)

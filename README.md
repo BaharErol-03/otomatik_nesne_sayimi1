@@ -15,3 +15,21 @@ Projenin temel geliştirme ortamı (VS Code, Python, OpenCV) yapılandırılarak
 
 ## Karşılaşılan Zorluklar
 - Geliştirme ortamındaki dosya yolları ve Windows betik çalıştırma politikaları (Execution Policy) ile ilgili erişim sorunları giderilmiştir.
+
+---
+
+# Otomatik Nesne Sayım Sistemi - Gün 2
+
+## Yapılan Çalışma
+Görüntü işleme hattına (pipeline) renk uzayı dönüşümleri eklenerek, verinin nesne tespiti için işlenmeye uygun hale getirilmesi sağlanmıştır.
+
+## Teknik Özeti
+- `cv2.cvtColor` fonksiyonu kullanılarak, video akışındaki her kare (frame) BGR formatından **Grayscale (Gri Tonlama)** ve **HSV (Renk Uzayı)** formatlarına dönüştürülmüştür.
+- Çoklu görüntü katmanları elde edilerek, her bir renk uzayının görüntüleme üzerindeki etkisi gözlemlenmiştir.
+
+## Neden Bu Dönüşümler?
+- **Grayscale:** Renk bilgisini kaldırarak sadece parlaklık (luminance) verisine odaklanılmış, bu sayede işlem yükü azaltılmış ve ileride yapılacak kenar algılama/eşikleme (thresholding) işlemleri için hazırlık yapılmıştır.
+- **HSV:** Nesne takibi ve renk tabanlı ayrıştırmalarda ışık yansımalarından daha az etkilendiği için, metalik yüzeylerin (somun, vida vb.) tespitinde BGR formatına göre daha kararlı sonuçlar vermesi amaçlanmıştır.
+
+## Elde Edilen Çıktılar
+- Uygulama çalıştırıldığında; orijinal renkli görüntü, gri tonlamalı görüntü ve HSV renk uzayı eş zamanlı olarak 3 ayrı pencerede görüntülenmektedir.
