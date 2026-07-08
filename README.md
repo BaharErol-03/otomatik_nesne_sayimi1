@@ -37,3 +37,7 @@ Görüntü işleme hattına (pipeline) renk uzayı dönüşümleri eklenerek, ve
 ## AŞAMA 3: Nesne Tespiti ve Gürültü Filtreleme
 **Çalışma:** İlgili alan (ROI) belirlenerek morfolojik işlemlerle nesne sınırları tespit edildi.
 **Teknik:** Görüntü kırpma işleminin ardından Gaussian Blur ve Thresholding uygulandı. `cv2.erode` ve `cv2.dilate` (Aşındırma ve Genişletme) işlemleriyle gürültüler temizlenerek beyaz pikseller bütünleştirildi. `cv2.findContours` ile tespit edilen nesnelerin etrafına sınır kutusu (Bounding Box) ve ağırlık merkezi çizildi.
+
+## AŞAMA 3.1: Geometrik Özellikler ve Boyuta Göre Sınıflandırma
+**Çalışma:** Tespit edilen nesnelerin geometrik detayları çıkartılarak boyut tabanlı sınıflandırma altyapısı kuruldu.
+**Teknik:** `cv2.arcLength` ile konturların çevre (perimeter) uzunluğu hesaplandı. Sınır kutusu (Bounding Box) genişlik ve yükseklik değerleri oranlanarak En-Boy Oranı (Aspect Ratio) elde edildi. Nesnelerin piksel alan büyüklüklerine göre bir eşik değer (5000 piksel) belirlenerek "Büyük Somun" ve "Küçük Somun" ayrımı yapıldı. Sınıflandırma sonuçlarına göre ekrandaki çerçeve renkleri dinamik olarak değiştirildi ve büyük/küçük ürünler için ayrı ayrı sayaçlar entegre edildi.

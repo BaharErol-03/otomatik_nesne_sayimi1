@@ -1,9 +1,20 @@
 import cv2
 import numpy as np
+import time
 
 # 1. Videoyu Yükleme (Video dosyasının adını veriyoruz)
 cap = cv2.VideoCapture("test_video_2.mp4")
 
+# Döngü başlamadan önce tanımlanacak değişken
+toplam_urun = 0
+prev_cy = 0  # Ürünün bir önceki karedeki Y koordinatını tutacak
+prev_time = 0
+video_yazici = None
+toplam_urun = 0
+buyuk_urun = 0
+kucuk_urun = 0
+prev_cy = 0
+prev_time = 0
 # 2. Döngü Başlıyor (Video bitene kadar kareleri tek tek çekeceğiz)
 while True:
     # ret: Kare başarıyla okundu mu? (True/False)
@@ -45,17 +56,81 @@ while True:
     # 6. Konturları Bul (Artık tertemiz olan dilated_frame üzerinden buluyoruz)
     contours, _ = cv2.findContours(dilated_frame, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
-    # 7. Bulunan her bir kontur için işlem yap
+    # 6. Bulunan her bir kontur için işlem yap
     for cnt in contours:
         area = cv2.contourArea(cnt)
         
-        # Alanı biraz daha büyütelim ki ufak tefek parazitleri kesinlikle almasın
-        if area > 1000:
+        if area > 1000:  # Genel gürültü barajı
             x, y, w, h = cv2.boundingRect(cnt)
-            cv2.rectangle(roi_frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
             
+            # --- EKSİK OLAN KONTUR ÖZELLİKLERİ ---
+            # 1. Çevre (Perimeter) Hesaplama
+            perimeter = cv2.arcLength(cnt, True)
+            
+            # 2. En-Boy Oranı (Aspect Ratio) Hesaplama
+            aspect_ratio = float(w) / h
+            
+            # Terminale yazdırıp kontrol edelim (Hoca kodda görmek isteyecektir)
+            print(f"Alan: {area:.2f} | Cevre: {perimeter:.2f} | En-Boy Orani: {aspect_ratio:.2f}")
+            
+            # --- SINIFLANDIRMA MANTIĞI ---
+            # Alana göre büyük mü küçük mü olduğuna karar verelim
+            if area > 5000:
+                tur_etiketi = "Buyuk Somun"
+                renk = (0, 255, 0)  # Büyükler yeşil kutu
+            else:
+                tur_etiketi = "Kucuk Somun"
+                renk = (0, 165, 255)  # Küçükler turuncu kutu
+            
+            # Nesnenin etrafını kendi rengiyle çiz ve üzerine ne olduğunu yaz
+            cv2.rectangle(roi_frame, (x, y), (x + w, y + h), renk, 2)
+            cv2.putText(roi_frame, tur_etiketi, (x, y - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.5, renk, 2)
+            
+            # Merkez noktasını işaretle
             cx, cy = int(x + w / 2), int(y + h / 2)
             cv2.circle(roi_frame, (cx, cy), 5, (0, 0, 255), -1)
+            
+            # Çizgiyi ortala
+            roi_h, roi_w = roi_frame.shape[:2]
+            cizgi_y = int(roi_h / 2)
+            cv2.line(roi_frame, (0, cizgi_y), (roi_w, cizgi_y), (255, 0, 0), 2)
+
+            # --- GELİŞTİRİLMİŞ SAYIM MANTIĞI ---
+            if prev_cy < cizgi_y <= cy and prev_cy != 0:
+                toplam_urun += 1
+                
+                # Çizgiyi geçen ürünün boyutuna göre ilgili sayacı artır
+                if area > 5000:
+                    buyuk_urun += 1
+                else:
+                    kucuk_urun += 1
+                    
+                print(f"Urun Gecti! Toplam: {toplam_urun} (Büyük: {buyuk_urun}, Küçük: {kucuk_urun})")
+            
+            prev_cy = cy
+
+    # Anlık zamanı al ve FPS hesapla
+    curr_time = time.time()
+    fps = int(1 / (curr_time - prev_time))
+    prev_time = curr_time
+    
+    # Sayaçları ekrana yazdır (Alt alta çakışmayacak şekilde koordinatları ayarladık)
+    cv2.putText(roi_frame, f"Toplam Urun: {toplam_urun}", (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
+    cv2.putText(roi_frame, f"Buyuk Somun: {buyuk_urun}", (10, 55), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+    cv2.putText(roi_frame, f"Kucuk Somun: {kucuk_urun}", (10, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 165, 255), 2)
+    cv2.putText(roi_frame, f"FPS: {fps}", (10, 105), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
+
+    # VİDEO KAYDETME ADIMI
+    # İlk karede video yazıcıyı ROI boyutlarına göre otomatik başlatalım
+    if video_yazici is None:
+        roi_h, roi_w = roi_frame.shape[:2]
+        # MP4 formatı için 'mp4v' codec bileşenini kullanıyoruz
+        fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+        # Çıktı dosya adı, codec, FPS değeri (30) ve boyutlar
+        video_yazici = cv2.VideoWriter('sayim_cikisi.mp4', fourcc, 30.0, (roi_w, roi_h))
+    
+    # Her bir kareyi (frame) videoya yaz
+    video_yazici.write(roi_frame)
 
     cv2.imshow("Tespit Edilen Nesneler", roi_frame)
     cv2.imshow("Birlestirilmis Maske (Dilation)", dilated_frame)
@@ -73,6 +148,8 @@ while True:
     if cv2.waitKey(30) & 0xFF == ord('q'):
         break
 
-# 5. Temizlik
+# Döngü bittikten sonra kaynakları serbest bırakma kısmı
 cap.release()
+if video_yazici is not None:
+    video_yazici.release()  # Video dosyasını başarıyla kapat ve kaydet
 cv2.destroyAllWindows()
