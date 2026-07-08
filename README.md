@@ -33,3 +33,7 @@ Görüntü işleme hattına (pipeline) renk uzayı dönüşümleri eklenerek, ve
 
 ## Elde Edilen Çıktılar
 - Uygulama çalıştırıldığında; orijinal renkli görüntü, gri tonlamalı görüntü ve HSV renk uzayı eş zamanlı olarak 3 ayrı pencerede görüntülenmektedir.
+
+## AŞAMA 3: Nesne Tespiti ve Gürültü Filtreleme
+**Çalışma:** İlgili alan (ROI) belirlenerek morfolojik işlemlerle nesne sınırları tespit edildi.
+**Teknik:** Görüntü kırpma işleminin ardından Gaussian Blur ve Thresholding uygulandı. `cv2.erode` ve `cv2.dilate` (Aşındırma ve Genişletme) işlemleriyle gürültüler temizlenerek beyaz pikseller bütünleştirildi. `cv2.findContours` ile tespit edilen nesnelerin etrafına sınır kutusu (Bounding Box) ve ağırlık merkezi çizildi.
