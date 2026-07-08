@@ -41,3 +41,10 @@ Görüntü işleme hattına (pipeline) renk uzayı dönüşümleri eklenerek, ve
 ## AŞAMA 3.1: Geometrik Özellikler ve Boyuta Göre Sınıflandırma
 **Çalışma:** Tespit edilen nesnelerin geometrik detayları çıkartılarak boyut tabanlı sınıflandırma altyapısı kuruldu.
 **Teknik:** `cv2.arcLength` ile konturların çevre (perimeter) uzunluğu hesaplandı. Sınır kutusu (Bounding Box) genişlik ve yükseklik değerleri oranlanarak En-Boy Oranı (Aspect Ratio) elde edildi. Nesnelerin piksel alan büyüklüklerine göre bir eşik değer (5000 piksel) belirlenerek "Büyük Somun" ve "Küçük Somun" ayrımı yapıldı. Sınıflandırma sonuçlarına göre ekrandaki çerçeve renkleri dinamik olarak değiştirildi ve büyük/küçük ürünler için ayrı ayrı sayaçlar entegre edildi.
+
+## AŞAMA 3.2: Endüstriyel İzleme ve Veri Raporlama (Data Logging)
+**Çalışma:** Sistemin gerçek zamanlı performansını ölçmek ve elde edilen verileri kalıcı hale getirmek için endüstriyel standartlarda eklentiler yapıldı.
+**Teknik:** - `time` kütüphanesi kullanılarak sistemin saniyedeki kare hızı (FPS) hesaplandı ve ekrana dinamik olarak yansıtıldı.
+- `cv2.VideoWriter` sınıfı ile işlenen görüntülerin (ROI, maskeler, sayım çizgisi ve kutular) otomatik olarak `sayim_cikisi.mp4` adında bir video dosyasına kaydedilmesi sağlandı.
+- `csv` ve `datetime` kütüphaneleri entegre edilerek, banttan geçen her ürünün tespit saati, boyuta göre sınıflandırma etiketi, piksel alanı ve en-boy oranı verilerinin anlık olarak `sayim_raporu.csv` dosyasına yazdırılması (loglanması) başarıyla gerçekleştirildi.
+- Sistemin teorik hata analizi (yapışık nesnelerin tek nesne algılanması, ani ışık değişimlerinin maskeyi bozması) yapıldı.

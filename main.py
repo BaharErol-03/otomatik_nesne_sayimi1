@@ -1,6 +1,8 @@
 import cv2
 import numpy as np
 import time
+import csv
+import datetime
 
 # 1. Videoyu Yükleme (Video dosyasının adını veriyoruz)
 cap = cv2.VideoCapture("test_video_2.mp4")
@@ -15,6 +17,15 @@ buyuk_urun = 0
 kucuk_urun = 0
 prev_cy = 0
 prev_time = 0
+
+# Raporlama dosyası için hazırlık (Döngü öncesi)
+csv_dosya_adi = "sayim_raporu.csv"
+
+# Dosyayı 'w' (write) modunda açıp başlıkları yazıyoruz
+with open(csv_dosya_adi, mode='w', newline='') as dosya:
+    yazici = csv.writer(dosya)
+    yazici.writerow(["Tarih_Saat", "Urun_Tipi", "Alan_Piksel", "En_Boy_Orani"])
+
 # 2. Döngü Başlıyor (Video bitene kadar kareleri tek tek çekeceğiz)
 while True:
     # ret: Kare başarıyla okundu mu? (True/False)
@@ -95,18 +106,26 @@ while True:
             cizgi_y = int(roi_h / 2)
             cv2.line(roi_frame, (0, cizgi_y), (roi_w, cizgi_y), (255, 0, 0), 2)
 
-            # --- GELİŞTİRİLMİŞ SAYIM MANTIĞI ---
+            # --- GELİŞTİRİLMİŞ SAYIM VE RAPORLAMA MANTIĞI ---
             if prev_cy < cizgi_y <= cy and prev_cy != 0:
                 toplam_urun += 1
                 
-                # Çizgiyi geçen ürünün boyutuna göre ilgili sayacı artır
+                # Anlık zamanı al (Örn: 2026-07-08 14:30:15)
+                anlik_zaman = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                
                 if area > 5000:
                     buyuk_urun += 1
+                    kaydedilecek_tip = "Buyuk Somun"
                 else:
                     kucuk_urun += 1
+                    kaydedilecek_tip = "Kucuk Somun"
                     
-                print(f"Urun Gecti! Toplam: {toplam_urun} (Büyük: {buyuk_urun}, Küçük: {kucuk_urun})")
-            
+                print(f"[{anlik_zaman}] Urun Gecti! Toplam: {toplam_urun} (Tip: {kaydedilecek_tip})")
+                
+                # Veriyi anında CSV dosyasına 'a' (append/ekleme) modunda yaz
+                with open(csv_dosya_adi, mode='a', newline='') as dosya:
+                    yazici = csv.writer(dosya)
+                    yazici.writerow([anlik_zaman, kaydedilecek_tip, round(area, 2), round(aspect_ratio, 2)])
             prev_cy = cy
 
     # Anlık zamanı al ve FPS hesapla
