@@ -52,3 +52,31 @@ Görüntü işleme hattına (pipeline) renk uzayı dönüşümleri eklenerek, ve
 **Sistem Gözlem ve Hata Analizi (Madde 4)**
 
 Geliştirilen sistemin sınırlarını test etmek amacıyla yapılan incelemelerde iki temel hata kaynağı tespit edilmiştir. İlk olarak, sistem sabit bir eşikleme (threshold) değeriyle çalıştığı için ortam ışığına karşı son derece hassastır. Yapılan parametre testlerinde eşik değeri 30'a çekildiğinde maskenin tamamen beyazladığı, 200'e çıkarıldığında ise tamamen karardığı gözlemlenmiştir. Bu durum, gerçek senaryolarda ani ışık değişimlerinin nesne kaybına (eksik sayım), bant üzerine düşen sert gölgelerin ise fazladan alan olarak algılanıp nesne geometrisinin bozulmasına yol açacağını kanıtlamaktadır.
+
+### Aşama 4: Dinamik Hareket Tespiti ve Sistem Gözlemleri (Frame Differencing)
+
+Bu aşamada sabit kamera (webcam) üzerinden anlık görüntü alınarak "Kare Farkı" (Frame Differencing) yöntemi ile dinamik hareket tespiti sağlanmıştır. Nesnelerin etrafına gerçek zamanlı sınır kutuları (Bounding Box) çizilmiş ve sistemin sınırlarını anlamak amacıyla kontrollü sabotaj testleri uygulanmıştır.
+
+**Kullanılan Temel OpenCV Fonksiyonları:**
+* `cv2.absdiff`: Bir önceki kare ile mevcut kare arasındaki piksel farklarını matematiksel olarak hesaplayarak hareketi bulur.
+* `cv2.threshold`: Bulunan piksel farklarını ikili (binary) maskeye dönüştürür.
+* `cv2.flip`: Kameradaki ayna etkisini (mirroring) gidererek doğal bir kullanıcı deneyimi sunar.
+
+#### Sistem Gözlemleri
+
+Sistemin karar mekanizmasını analiz etmek için algoritmanın kritik parametreleri kasıtlı olarak bozulmuş ve şu sonuçlar gözlemlenmiştir:
+
+1. **Deney 1: Kumlanma (Noise) Etkisi ve Ön İşlemenin Önemi**
+   * **İşlem:** Görüntü ön işleme adımındaki `cv2.GaussianBlur` filtresi devre dışı bırakıldı `(1, 1)`.
+   * **Gözlem:** Fiziksel bir hareket olmamasına rağmen, kamera sensöründeki donanımsal ışık dalgalanmaları (gürültü) sistem tarafından hareket olarak algılandı ve ekranda rastgele kutular oluştu.
+   * **Sonuç:** Görüntü işlemede pürüzsüzleştirme (smoothing) adımının donanımsal hataları tolere etmek için zorunlu olduğu kanıtlandı.
+
+2. **Deney 2: Karar Eşiği (Threshold) Hassasiyeti**
+   * **İşlem:** Maskeleme eşik değeri `25` seviyesinden iki uç noktaya (`10` ve `150`) çekildi.
+   * **Gözlem:** Değer `10` yapıldığında sistem aşırı hassaslaştı (paranoyak); mikroskobik gölge değişimlerini bile hareket saydı. Değer `150` yapıldığında ise sistem neredeyse körleşti ve sadece çok keskin kontrast değişimlerine tepki verebildi.
+   * **Sonuç:** Eşik değerinin ortam ışığına ve nesne rengine göre sahada hassas bir şekilde kalibre edilmesi gerektiği doğrulandı.
+
+3. **Deney 3: Hayalet İzi (Gecikmeli Hafıza) Zayıflığı**
+   * **İşlem:** Döngü sonundaki `eski_kare = gri_kare` güncelleme satırı silinerek sistemin zaman/hafıza algısı kapatıldı.
+   * **Gözlem:** Sistemin ilk açılış anındaki kareyi kalıcı arka plan olarak ezberlediği görüldü. Kameranın önünden çekilindiğinde, boş kalan eski konuma (pikseller değiştiği için) devasa bir "hayalet" hareket kutusu çizildi.
+   * **Sonuç:** İlkel "Kare Farkı" algoritmasının en büyük zayıflığı tespit edildi. Arka plan referansının dinamik olarak güncellenmemesinin sahte tespitlere (False Positive) yol açtığı kanıtlandı.
