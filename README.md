@@ -48,3 +48,7 @@ Görüntü işleme hattına (pipeline) renk uzayı dönüşümleri eklenerek, ve
 - `cv2.VideoWriter` sınıfı ile işlenen görüntülerin (ROI, maskeler, sayım çizgisi ve kutular) otomatik olarak `sayim_cikisi.mp4` adında bir video dosyasına kaydedilmesi sağlandı.
 - `csv` ve `datetime` kütüphaneleri entegre edilerek, banttan geçen her ürünün tespit saati, boyuta göre sınıflandırma etiketi, piksel alanı ve en-boy oranı verilerinin anlık olarak `sayim_raporu.csv` dosyasına yazdırılması (loglanması) başarıyla gerçekleştirildi.
 - Sistemin teorik hata analizi (yapışık nesnelerin tek nesne algılanması, ani ışık değişimlerinin maskeyi bozması) yapıldı.
+
+**Sistem Gözlem ve Hata Analizi (Madde 4)**
+
+Geliştirilen sistemin sınırlarını test etmek amacıyla yapılan incelemelerde iki temel hata kaynağı tespit edilmiştir. İlk olarak, sistem sabit bir eşikleme (threshold) değeriyle çalıştığı için ortam ışığına karşı son derece hassastır. Yapılan parametre testlerinde eşik değeri 30'a çekildiğinde maskenin tamamen beyazladığı, 200'e çıkarıldığında ise tamamen karardığı gözlemlenmiştir. Bu durum, gerçek senaryolarda ani ışık değişimlerinin nesne kaybına (eksik sayım), bant üzerine düşen sert gölgelerin ise fazladan alan olarak algılanıp nesne geometrisinin bozulmasına yol açacağını kanıtlamaktadır.
