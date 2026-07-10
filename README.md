@@ -80,3 +80,17 @@ Sistemin karar mekanizmasını analiz etmek için algoritmanın kritik parametre
    * **İşlem:** Döngü sonundaki `eski_kare = gri_kare` güncelleme satırı silinerek sistemin zaman/hafıza algısı kapatıldı.
    * **Gözlem:** Sistemin ilk açılış anındaki kareyi kalıcı arka plan olarak ezberlediği görüldü. Kameranın önünden çekilindiğinde, boş kalan eski konuma (pikseller değiştiği için) devasa bir "hayalet" hareket kutusu çizildi.
    * **Sonuç:** İlkel "Kare Farkı" algoritmasının en büyük zayıflığı tespit edildi. Arka plan referansının dinamik olarak güncellenmemesinin sahte tespitlere (False Positive) yol açtığı kanıtlandı.
+
+
+## Aşama 5: Arka Plan Çıkarma ve Dinamik Boyut Analizi Çalışmaları
+
+Bugünkü çalışmalarda, sisteme entegre edilen kamera üzerinden gerçek zamanlı arka plan çıkarma (Background Subtraction) ve nesne sınıflandırma işlemleri test edilmiş, karşılaşılan fiziksel kısıtlar doğrultusunda algoritmik güncellemeler yapılmıştır.
+
+### Yapılan Geliştirmeler
+* **MOG2 Algoritması Entegrasyonu:** `cv2.createBackgroundSubtractorMOG2` kullanılarak hareketli nesnelerin tespiti sağlandı. 
+* **Çevresel Gürültü ve Gölge Optimizasyonu:** Işık yansımaları ve parlamaların nesne gibi algılanmasını önlemek amacıyla MOG2 algoritmasının `varThreshold` değeri 150'ye çıkarıldı ve gri gölge yanılsamalarını engellemek için `detectShadows=False` olarak ayarlandı.
+* **Morfolojik İşlemler:** Maske üzerinde oluşan karıncalanmaları temizlemek için eliptik kernel fırçalarıyla (MORPH_ELLIPSE) aşındırma (erosion) ve genişletme (dilation) işlemleri uygulandı.
+
+### Karşılaşılan Problemler ve Uygulanan Çözümler
+1. **Hareket Bulanıklığı (Motion Blur) ve Sünme:** Banttan hızlı geçen hafif nesnelerin (örn: 0.25 TL) eksenlerde piksel uzamalarına neden olduğu tespit edildi.
+2. **Perspektif ve Lens Distorsiyonu:** Görüntünün kenarlarında oluşan lens bükülmelerinin boyut hesaplamasını yanıltmasını önlemek amacıyla, sayım ve boyutlandırma işlemi yalnızca belirlenen `SAYIM_CIZGISI_Y` referans noktasından geçiş anında (odak noktasında) tetiklenecek şekilde sınırlandırıldı.

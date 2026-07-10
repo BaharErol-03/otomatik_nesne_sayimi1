@@ -107,7 +107,7 @@ while True:
             cv2.line(roi_frame, (0, cizgi_y), (roi_w, cizgi_y), (255, 0, 0), 2)
 
             # --- GELİŞTİRİLMİŞ SAYIM VE RAPORLAMA MANTIĞI ---
-            if prev_cy < cizgi_y <= cy and prev_cy != 0:
+            if prev_cy > cizgi_y <= cy and prev_cy != 0:
                 toplam_urun += 1
                 
                 # Anlık zamanı al (Örn: 2026-07-08 14:30:15)
