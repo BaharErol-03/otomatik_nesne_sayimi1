@@ -1,7 +1,7 @@
 import cv2
 
 # Kamerayı başlat (0 genelde bilgisayarın varsayılan kamerasıdır)
-cap = cv2.VideoCapture("test_video_4.1.mp4")
+cap = cv2.VideoCapture(0)
 
 # "Bir önceki kareyi" hafızada tutacağımız değişken
 eski_kare = None

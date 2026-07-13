@@ -94,3 +94,16 @@ Bugünkü çalışmalarda, sisteme entegre edilen kamera üzerinden gerçek zama
 ### Karşılaşılan Problemler ve Uygulanan Çözümler
 1. **Hareket Bulanıklığı (Motion Blur) ve Sünme:** Banttan hızlı geçen hafif nesnelerin (örn: 0.25 TL) eksenlerde piksel uzamalarına neden olduğu tespit edildi.
 2. **Perspektif ve Lens Distorsiyonu:** Görüntünün kenarlarında oluşan lens bükülmelerinin boyut hesaplamasını yanıltmasını önlemek amacıyla, sayım ve boyutlandırma işlemi yalnızca belirlenen `SAYIM_CIZGISI_Y` referans noktasından geçiş anında (odak noktasında) tetiklenecek şekilde sınırlandırıldı.
+
+### Aşama 6: Perspektif Dönüşümü ve Boyut Ölçümü Modülleri (Proof of Concept)
+
+Açılı kameradan gelen konveyör bant görüntülerindeki nesnelerin fiziksel boyutlarını (mm cinsinden) ölçmek için modüler bir yapı kurulmuş ve birbirine entegre çalışan iki farklı Python dosyası geliştirilmiştir.
+
+**1. Dinamik Kalibrasyon Aracı (`koordinat_secici.py`):**
+* **İşlevi:** Projeye farklı kamera açılarından veya farklı fabrikalardan yeni videolar eklendiğinde, perspektif dönüşümü için gereken referans noktalarını hızlıca belirlemek amacıyla tasarlanmıştır.
+* **Mekanizma:** OpenCV fare olayları (Mouse Callbacks) kullanılarak, kullanıcının videonun donmuş ilk karesi üzerinden bandın 4 köşesine tıklaması sağlanmış; seçilen X ve Y koordinatları dinamik olarak terminale yazdırılmıştır. Bu sayede manuel piksel sayma işlemi tamamen ortadan kaldırılmıştır.
+
+**2. Ana Boyut Ölçüm Modülü (`boyut_olcum.py`):**
+* **Kuş Bakışı Dönüşümü:** Kalibrasyon aracından alınan 4 köşe referans noktası kullanılarak `cv2.getPerspectiveTransform` ve `cv2.warpPerspective` fonksiyonları ile görüntüdeki perspektif distorsiyonu giderilmiş ve bant düzleştirilmiştir.
+* **Sanal Ölçüm Çizgisi:** Üç boyutlu nesnelerde oluşan görüş açısı yanılmalarını önlemek için Y ekseninde sabit bir sanal sensör çizgisi tanımlanmıştır. Sınırlandırıcı kutu (Bounding Box) ölçümleri sadece nesne bu sanal hattan geçerken yapılmıştır.
+* **Piksel - Milimetre Kalibrasyonu:** Sistemdeki nesnelerin piksel genişlikleri, varsayılan bir referans ölçüye oranlanarak bir `PIXEL_PER_MM` sabiti oluşturulmuş ve sonuçlar dinamik olarak milimetre cinsinden ekrana yazdırılmıştır.
