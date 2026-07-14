@@ -20,7 +20,7 @@ TAKIP_MESAFESI = 150     # aynı nesne kabul etme mesafesi (piksel)
 kucuk_sayac = 0
 buyuk_sayac = 0
 
-kamera = cv2.VideoCapture("test_video_4.1.mp4")
+kamera = cv2.VideoCapture("test_video_0.mp4")
 
 while True:
     ret, frame = kamera.read()

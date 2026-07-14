@@ -107,3 +107,10 @@ Açılı kameradan gelen konveyör bant görüntülerindeki nesnelerin fiziksel 
 * **Kuş Bakışı Dönüşümü:** Kalibrasyon aracından alınan 4 köşe referans noktası kullanılarak `cv2.getPerspectiveTransform` ve `cv2.warpPerspective` fonksiyonları ile görüntüdeki perspektif distorsiyonu giderilmiş ve bant düzleştirilmiştir.
 * **Sanal Ölçüm Çizgisi:** Üç boyutlu nesnelerde oluşan görüş açısı yanılmalarını önlemek için Y ekseninde sabit bir sanal sensör çizgisi tanımlanmıştır. Sınırlandırıcı kutu (Bounding Box) ölçümleri sadece nesne bu sanal hattan geçerken yapılmıştır.
 * **Piksel - Milimetre Kalibrasyonu:** Sistemdeki nesnelerin piksel genişlikleri, varsayılan bir referans ölçüye oranlanarak bir `PIXEL_PER_MM` sabiti oluşturulmuş ve sonuçlar dinamik olarak milimetre cinsinden ekrana yazdırılmıştır.
+
+### Aşama 7: Dinamik Arka Plan Çıkarma, Nesne Takibi ve Sayım
+Bu aşamada sistem statik ölçümden dinamik takip ve sayım yapısına geçirilmiştir:
+* **MOG2 Entegrasyonu:** Ortam ışığı değişimleri ve bant üzerindeki yansımaları tolere etmek için statik eşikleme yerine `cv2.createBackgroundSubtractorMOG2` kullanıldı. Gölgelerin ayrı bir cisim gibi algılanıp sayımı bozmasını engellemek amacıyla gölge algılama kapatılarak (`detectShadows=False`) sadece hareketli nesneler izole edildi.
+* **Merkez Takibi:** Aynı cismin bantta ilerlerken birden fazla kez sayılmasını önlemek için, cisim merkezleri (X, Y) Öklid mesafesi baz alınarak kareler arası takip edildi.
+* **Referans Çizgisi ile Sayım:** Bant üzerine sanal bir referans çizgisi (`SAYIM_CIZGISI_Y`) çekilerek, cisimlerin bu çizgiyi kestiği an alanlarına göre "Küçük" ve "Büyük" olarak sınıflandırılıp tek seferlik sayılması sağlandı.
+* **İnteraktif Kalibrasyon Aracı:** `koordinat_secici.py`, video akışı esnasında durdur/başlat özelliği eklenerek dinamik hale getirildi. Böylece cisim kameranın tam altındayken milimetrik ilgi alan seçimi yapılabiliyor.
