@@ -124,3 +124,11 @@ Bu aşamada, geliştirilen statik boyut ölçüm algoritmasına dinamik bir say�
 * **Hatasız Sayım Mantığı:** Sistem, durum bayrakları (flag) ve merkez takibi mantığı ile çift sayma (double-counting) hatalarını kod seviyesinde engellemektedir.
 * **Otomatik Veri Kaydı (CSV):** Tespit edilen her nesnenin W (Genişlik) ve H (Yükseklik) değerleri, geçiş anında otomatik olarak `olcum_raporu.csv` dosyasına kaydedilerek 50 nesnelik test raporu oluşturulmuştur.
 * **Performans Optimizasyonu:** Şekil algılama (`approxPolyDP`) test edilmiş, ancak bant üzerindeki anlık hareketlerde köşelerin stabil tespit edilememesi nedeniyle ana sistemin hızını ve kararlılığını korumak adına bu özellik devreden çıkarılmıştır. Doğrudan alan ve boyut odaklı ölçüme devam edilmiştir.
+
+## Aşama 9: Kod Düzenlemesi ve Test Ortamı Hata Ayıklaması
+
+Boyut ölçüm ve sayım sisteminin kod yapısı daha okunaklı hale getirilmiş ve test senaryosundaki döngü hataları giderilmiştir.
+
+**Yapılan Güncellemeler:**
+* **Kod İyileştirmesi:** Dosya içerisindeki dağınık yapılar toparlanarak kodun genel okunabilirliği ve düzeni artırıldı.
+* **Test Ortamı Optimizasyonu:** Kesintisiz test akışı için videonun başa sardığı durumlarda (loop), önceki turdan kilitli kalan durum bayraklarının (`olcum_raporu` ve `sayim_raporu`) otomatik sıfırlanması sağlandı. Böylece sonsuz döngüde atlama yapmadan, kayıpsız ölçüm ve sayım akışı elde edildi.
