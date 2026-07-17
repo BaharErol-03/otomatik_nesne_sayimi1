@@ -114,3 +114,13 @@ Bu aşamada sistem statik ölçümden dinamik takip ve sayım yapısına geçiri
 * **Merkez Takibi:** Aynı cismin bantta ilerlerken birden fazla kez sayılmasını önlemek için, cisim merkezleri (X, Y) Öklid mesafesi baz alınarak kareler arası takip edildi.
 * **Referans Çizgisi ile Sayım:** Bant üzerine sanal bir referans çizgisi (`SAYIM_CIZGISI_Y`) çekilerek, cisimlerin bu çizgiyi kestiği an alanlarına göre "Küçük" ve "Büyük" olarak sınıflandırılıp tek seferlik sayılması sağlandı.
 * **İnteraktif Kalibrasyon Aracı:** `koordinat_secici.py`, video akışı esnasında durdur/başlat özelliği eklenerek dinamik hale getirildi. Böylece cisim kameranın tam altındayken milimetrik ilgi alan seçimi yapılabiliyor.
+
+## Aşama 8: Sayım Sistemi v1 ve Otomatik CSV Raporlama 
+
+Bu aşamada, geliştirilen statik boyut ölçüm algoritmasına dinamik bir sayım sistemi ve veri loglama özelliği entegre edilmiştir. Sistem, bant üzerinden geçen ürünlerin sadece boyutunu hesaplamakla kalmayıp, endüstriyel standartlarda otomatik veri üretir hale getirilmiştir.
+
+**Eklenen Özellikler:**
+* **Sanal Sayım Çizgisi:** Y=155 piksel koordinatına yerleştirilen referans çizgisi ile nesnelerin geçiş anı tespit edilmektedir.
+* **Hatasız Sayım Mantığı:** Sistem, durum bayrakları (flag) ve merkez takibi mantığı ile çift sayma (double-counting) hatalarını kod seviyesinde engellemektedir.
+* **Otomatik Veri Kaydı (CSV):** Tespit edilen her nesnenin W (Genişlik) ve H (Yükseklik) değerleri, geçiş anında otomatik olarak `olcum_raporu.csv` dosyasına kaydedilerek 50 nesnelik test raporu oluşturulmuştur.
+* **Performans Optimizasyonu:** Şekil algılama (`approxPolyDP`) test edilmiş, ancak bant üzerindeki anlık hareketlerde köşelerin stabil tespit edilememesi nedeniyle ana sistemin hızını ve kararlılığını korumak adına bu özellik devreden çıkarılmıştır. Doğrudan alan ve boyut odaklı ölçüme devam edilmiştir.
