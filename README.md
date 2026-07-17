@@ -131,4 +131,4 @@ Boyut ölçüm ve sayım sisteminin kod yapısı daha okunaklı hale getirilmiş
 
 **Yapılan Güncellemeler:**
 * **Kod İyileştirmesi:** Dosya içerisindeki dağınık yapılar toparlanarak kodun genel okunabilirliği ve düzeni artırıldı.
-* **Test Ortamı Optimizasyonu:** Kesintisiz test akışı için videonun başa sardığı durumlarda (loop), önceki turdan kilitli kalan durum bayraklarının (`olcum_raporu` ve `sayim_raporu`) otomatik sıfırlanması sağlandı. Böylece sonsuz döngüde atlama yapmadan, kayıpsız ölçüm ve sayım akışı elde edildi.
+* **Test Ortamı Optimizasyonu:** Kesintisiz test akışı için videonun başa sardığı durumlarda (loop), önceki turdan kilitli kalan durum bayraklarının (`olcum_yapildi` ve `sayim_yapildi`) otomatik sıfırlanması sağlandı. Böylece sonsuz döngüde atlama yapmadan, kayıpsız ölçüm ve sayım akışı elde edildi.
