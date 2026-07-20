@@ -129,6 +129,14 @@ Bu aşamada, geliştirilen statik boyut ölçüm algoritmasına dinamik bir say�
 
 Boyut ölçüm ve sayım sisteminin kod yapısı daha okunaklı hale getirilmiş ve test senaryosundaki döngü hataları giderilmiştir.
 
-**Yapılan Güncellemeler:**
+## Aşama 10: Id atama, çift sayım problemi (boyut_olcum.py) 
 * **Kod İyileştirmesi:** Dosya içerisindeki dağınık yapılar toparlanarak kodun genel okunabilirliği ve düzeni artırıldı.
 * **Test Ortamı Optimizasyonu:** Kesintisiz test akışı için videonun başa sardığı durumlarda (loop), önceki turdan kilitli kalan durum bayraklarının (`olcum_yapildi` ve `sayim_yapildi`) otomatik sıfırlanması sağlandı. Böylece sonsuz döngüde atlama yapmadan, kayıpsız ölçüm ve sayım akışı elde edildi.
+
+**Merkez Noktası Takibi:** Görüntü üzerindeki nesnelerin merkez koordinatları matematiksel olarak hesaplanmış, kareler arası eşleştirme algoritması kurularak her nesneye benzersiz bir kimlik (ID) atanmıştır.
+
+**Çift Sayma Probleminin Çözümü:** "Bir nesne yalnızca bir kez sayılır" mantığı kurularak, her ID için bağımsız durum bellekleri (sayildi_mi, olculdu_mu) sisteme entegre edilmiştir. Maske yırtılmaları veya hattaki yavaşlamalardan kaynaklanan mükerrer sayım hataları tamamen giderilmiştir.
+
+**Geçici Kayıp Toleransı:** Nesnelerin kamera açısında veya maskeleme işleminde anlık olarak algılanamaması durumunda ID atamalarının değişmesini engellemek amacıyla, sisteme kare bazlı bir izleme hafızası (tolerans süresi) eklenmiştir.
+
+**Dinamik Raporlama ve Doğruluk Testi:** 100 nesnelik test senaryosu baz alınarak sistemin kesintisiz çalışması sağlanmış; başarılı sayım verileri ve milimetrik boyut (Genişlik/Yükseklik) ölçümleri, atlamalar filtrelenerek sıralı bir şekilde olcum_raporu.csv dosyasına aktarılmıştır.
