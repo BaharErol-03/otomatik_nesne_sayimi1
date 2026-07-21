@@ -140,3 +140,14 @@ Boyut ölçüm ve sayım sisteminin kod yapısı daha okunaklı hale getirilmiş
 **Geçici Kayıp Toleransı:** Nesnelerin kamera açısında veya maskeleme işleminde anlık olarak algılanamaması durumunda ID atamalarının değişmesini engellemek amacıyla, sisteme kare bazlı bir izleme hafızası (tolerans süresi) eklenmiştir.
 
 **Dinamik Raporlama ve Doğruluk Testi:** 100 nesnelik test senaryosu baz alınarak sistemin kesintisiz çalışması sağlanmış; başarılı sayım verileri ve milimetrik boyut (Genişlik/Yükseklik) ölçümleri, atlamalar filtrelenerek sıralı bir şekilde olcum_raporu.csv dosyasına aktarılmıştır.
+
+## Aşama 11: Yapışık cisim problemi ve ışık farklılıkları problemleri çözülmüştür.
+Bu aşamada sistemin zorlu endüstriyel koşullarda (düşük ışık, birbirine temas eden ürünler, düşük çözünürlük) kararlı ve hatasız çalışmasını sağlamak amacıyla algoritmik iyileştirmeler yapılmış ve sistemin dayanıklılığı (robustness) artırılmıştır.
+
+**Yapışık Nesnelerin Ayrılması (Watershed Algoritması):** Üretim bandında birbirine çok yakın veya temas ederek ilerleyen nesnelerin tek bir devasa kutu olarak algılanması problemi çözülmüştür. Mesafe dönüşümü (Distance Transform) algoritması uygulanarak nesnelerin merkez zirve noktaları tespit edilmiş, tepe noktası eşiği (threshold) optimum seviyede (0.95) ayarlanarak yapışık nesneler ortadan ikiye bölünmüş ve sisteme ayrı ID'ler ile kaydedilmiştir.
+
+**Işık ve Kontrast Dayanıklılığı (CLAHE):** Düşük çözünürlüklü ve kötü ışıklandırılmış fabrika ortamlarında nesnelerin siyah banttan net bir şekilde ayrışabilmesi için görüntü işleme hattına ön filtre olarak CLAHE (Contrast Limited Adaptive Histogram Equalization) entegre edilmiştir.
+
+**Gelişmiş Maske Onarımı (Hole Filling & Morphology):** Arka plan çıkarıcı (MOG2) algoritmalarının pürüzsüz nesnelerde yarattığı "içi boş nesne" (hollow object) zafiyeti, kontur dolgusu (drawContours) yöntemiyle giderilmiştir. Ayrıca maske üzerindeki kopukluklar cv2.MORPH_CLOSE ve cv2.MORPH_OPEN çekirdek işlemleri ile dinamik olarak onarılmıştır.
+
+**Sentetik Test Verisi Üretimi (Simülasyon):** Algoritmanın sınırlarını güvenli bir ortamda test edebilmek amacıyla, istenilen boyut ve hızda yapışık nesneler barındıran simülasyon videoları üreten bağımsız bir test modülü (video_uret.py) geliştirilmiştir. Sistemin başarı oranları bu kusursuz sentetik verilerle doğrulanmıştır.
